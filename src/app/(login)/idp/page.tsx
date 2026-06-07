@@ -1,4 +1,4 @@
-import { DynamicTheme } from "@/components/dynamic-theme";
+import { BrandedTheme as DynamicTheme } from "@/components/branded-theme";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
 import { getServiceUrlFromHeaders } from "@/lib/service-url";

@@ -41,5 +41,15 @@ export const ThemeWrapper = ({ children, branding }: Props) => {
     }
   }, [branding?.themeMode, setNextTheme]);
 
+  useEffect(() => {
+    try {
+      if (window.self !== window.top) {
+        document.documentElement.classList.add("embedded");
+      }
+    } catch {
+      document.documentElement.classList.add("embedded");
+    }
+  }, []);
+
   return <div>{children}</div>;
 };

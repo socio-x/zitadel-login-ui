@@ -3,10 +3,6 @@
 import { useThemeConfig } from "@/lib/theme-hooks";
 import { ReactNode } from "react";
 
-/**
- * BackgroundWrapper component handles applying background images from theme configuration.
- * This needs to be a client component to access environment variables via the theme hook.
- */
 export function BackgroundWrapper({ children, className = "" }: { children: ReactNode; className?: string }) {
   const themeConfig = useThemeConfig();
 
@@ -20,7 +16,7 @@ export function BackgroundWrapper({ children, className = "" }: { children: Reac
     : {};
 
   return (
-    <div className={className} style={backgroundStyle}>
+    <div className={`branded-bg ${className}`} style={backgroundStyle}>
       {children}
     </div>
   );

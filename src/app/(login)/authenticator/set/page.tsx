@@ -1,7 +1,7 @@
 import { Alert } from "@/components/alert";
 import { BackButton } from "@/components/back-button";
 import { ChooseAuthenticatorToSetup } from "@/components/choose-authenticator-to-setup";
-import { DynamicTheme } from "@/components/dynamic-theme";
+import { BrandedTheme as DynamicTheme } from "@/components/branded-theme";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";

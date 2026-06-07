@@ -1,5 +1,5 @@
 import { DeviceCodeForm } from "@/components/device-code-form";
-import { DynamicTheme } from "@/components/dynamic-theme";
+import { BrandedTheme as DynamicTheme } from "@/components/branded-theme";
 import { Translated } from "@/components/translated";
 import { getServiceUrlFromHeaders } from "@/lib/service-url";
 import { getBrandingSettings, getDefaultOrg } from "@/lib/zitadel";

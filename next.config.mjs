@@ -3,6 +3,15 @@ import { DEFAULT_CSP } from "./constants/csp.js";
 
 const withNextIntl = createNextIntlPlugin();
 
+const ALLOWED_FRAME_ORIGINS = (process.env.ALLOWED_FRAME_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const frameAncestors = ALLOWED_FRAME_ORIGINS.length
+  ? `frame-ancestors 'self' ${ALLOWED_FRAME_ORIGINS.join(" ")}`
+  : "frame-ancestors 'none'";
+
 const secureHeaders = [
   {
     key: "Strict-Transport-Security",
@@ -11,10 +20,6 @@ const secureHeaders = [
   {
     key: "Referrer-Policy",
     value: "origin-when-cross-origin",
-  },
-  {
-    key: "X-Frame-Options",
-    value: "SAMEORIGIN",
   },
   {
     key: "X-Content-Type-Options",
@@ -26,9 +31,11 @@ const secureHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value: `${DEFAULT_CSP} frame-ancestors 'none'`,
+    value: `${DEFAULT_CSP} ${frameAncestors}`,
   },
-  { key: "X-Frame-Options", value: "deny" },
+  ...(ALLOWED_FRAME_ORIGINS.length
+    ? []
+    : [{ key: "X-Frame-Options", value: "deny" }]),
 ];
 
 /** @type {import('next').NextConfig} */

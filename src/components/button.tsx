@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { ButtonHTMLAttributes, DetailedHTMLProps, forwardRef } from "react";
+import { ButtonHTMLAttributes, DetailedHTMLProps, forwardRef, ReactNode } from "react";
 import { ThemeableProps } from "@/lib/themeUtils";
 import { getThemeConfig, getComponentRoundness, APPEARANCE_STYLES } from "@/lib/theme";
 
@@ -24,6 +24,8 @@ export type ButtonProps = DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonEleme
   size?: ButtonSizes;
   variant?: ButtonVariants;
   color?: ButtonColors;
+  fullWidth?: boolean;
+  leadingIcon?: ReactNode;
 } & ThemeableProps;
 
 export const getButtonClasses = (
@@ -74,22 +76,25 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       variant = ButtonVariants.Primary,
       size = ButtonSizes.Small,
       color = ButtonColors.Primary,
-      roundness, // Will use theme default if not provided
+      fullWidth = false,
+      leadingIcon,
+      roundness,
       ...props
     },
     ref,
   ) => {
-    // Use theme-based values if not explicitly provided
     const actualRoundness = roundness || getDefaultButtonRoundness();
     const actualAppearance = getDefaultButtonAppearance();
+    const widthClass = fullWidth ? "w-full justify-center min-h-[44px]" : "";
 
     return (
       <button
         type="button"
         ref={ref}
-        className={`${getButtonClasses(size, variant, color, actualRoundness, actualAppearance)} ${className}`}
+        className={`${getButtonClasses(size, variant, color, actualRoundness, actualAppearance)} ${widthClass} ${className}`}
         {...props}
       >
+        {leadingIcon && <span className="mr-2">{leadingIcon}</span>}
         {children}
       </button>
     );

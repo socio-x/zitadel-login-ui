@@ -14,6 +14,7 @@ import { Button, ButtonVariants } from "./button";
 import { TextInput } from "./input";
 import { Spinner } from "./spinner";
 import { Translated } from "./translated";
+import { LockIcon, CheckIcon } from "./icons/form-icons";
 
 type Inputs = {
   password: string;
@@ -35,7 +36,6 @@ export function PasswordForm({ loginSettings, loginName, organization, requestId
 
   const [info, setInfo] = useState<string>("");
   const [error, setError] = useState<string>("");
-
   const [loading, setLoading] = useState<boolean>(false);
 
   const router = useRouter();
@@ -119,18 +119,8 @@ export function PasswordForm({ loginSettings, loginName, organization, requestId
           {...register("password", { required: t("verify.required.password") })}
           label={t("verify.labels.password")}
           data-testid="password-text-input"
+          icon={<LockIcon />}
         />
-        {!loginSettings?.hidePasswordReset && (
-          <button
-            className="text-sm transition-all hover:text-primary-light-500 dark:hover:text-primary-dark-500"
-            onClick={() => resetPasswordAndContinue()}
-            type="button"
-            disabled={loading}
-            data-testid="reset-button"
-          >
-            <Translated i18nKey="verify.resetPassword" namespace="password" />
-          </button>
-        )}
 
         {loginName && <input type="hidden" name="loginName" autoComplete="username" value={loginName} />}
       </div>
@@ -147,19 +137,34 @@ export function PasswordForm({ loginSettings, loginName, organization, requestId
         </div>
       )}
 
-      <div className="mt-8 flex w-full flex-row items-center">
-        <BackButton data-testid="back-button" />
-        <span className="flex-grow"></span>
+      <div className="mt-4 flex w-full flex-col gap-3">
         <Button
           type="submit"
-          className="self-end"
           variant={ButtonVariants.Primary}
+          fullWidth
+          leadingIcon={loading ? <Spinner className="h-5 w-5" /> : <CheckIcon className="h-5 w-5" />}
           disabled={loading || !formState.isValid}
           onClick={handleSubmit(submitPassword)}
           data-testid="submit-button"
         >
-          {loading && <Spinner className="mr-2 h-5 w-5" />} <Translated i18nKey="verify.submit" namespace="password" />
+          <Translated i18nKey="verify.submit" namespace="password" />
         </Button>
+
+        {!loginSettings?.hidePasswordReset && (
+          <button
+            className="text-sm text-center text-primary-light-500 dark:text-primary-dark-500 hover:underline transition-all"
+            onClick={() => resetPasswordAndContinue()}
+            type="button"
+            disabled={loading}
+            data-testid="reset-button"
+          >
+            <Translated i18nKey="verify.resetPassword" namespace="password" />
+          </button>
+        )}
+
+        <div className="flex justify-start">
+          <BackButton data-testid="back-button" />
+        </div>
       </div>
     </form>
   );

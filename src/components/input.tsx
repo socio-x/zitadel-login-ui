@@ -13,9 +13,10 @@ export type TextInputProps = DetailedHTMLProps<InputHTMLAttributes<HTMLInputElem
   error?: string | ReactNode;
   success?: string | ReactNode;
   disabled?: boolean;
+  icon?: ReactNode;
   onChange?: (value: ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (value: ChangeEvent<HTMLInputElement>) => void;
-  roundness?: string; // Allow override via props
+  roundness?: string;
 };
 
 const styles = (error: boolean, disabled: boolean, roundnessClasses: string = "rounded-md") =>
@@ -49,6 +50,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
       error,
       disabled,
       success,
+      icon,
       onChange,
       onBlur,
       roundness,
@@ -56,7 +58,6 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
     },
     ref,
   ) => {
-    // Use theme-based roundness if not explicitly provided
     const actualRoundness = roundness || getDefaultInputRoundness();
 
     return (
@@ -64,19 +65,26 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
         <span className={`mb-1 leading-3 ${error ? "text-warn-light-500 dark:text-warn-dark-500" : ""}`}>
           {label} {required && "*"}
         </span>
-        <input
-          suppressHydrationWarning
-          ref={ref}
-          className={styles(!!error, !!disabled, actualRoundness)}
-          defaultValue={defaultValue}
-          required={required}
-          disabled={disabled}
-          placeholder={placeholder}
-          autoComplete={props.autoComplete ?? "off"}
-          onChange={(e) => onChange && onChange(e)}
-          onBlur={(e) => onBlur && onBlur(e)}
-          {...props}
-        />
+        <div className="relative">
+          {icon && (
+            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              {icon}
+            </div>
+          )}
+          <input
+            suppressHydrationWarning
+            ref={ref}
+            className={`${styles(!!error, !!disabled, actualRoundness)} ${icon ? "pl-10" : ""} w-full`}
+            defaultValue={defaultValue}
+            required={required}
+            disabled={disabled}
+            placeholder={placeholder}
+            autoComplete={props.autoComplete ?? "off"}
+            onChange={(e) => onChange && onChange(e)}
+            onBlur={(e) => onBlur && onBlur(e)}
+            {...props}
+          />
+        </div>
 
         {suffix && (
           <span

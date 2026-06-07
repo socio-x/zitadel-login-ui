@@ -49,9 +49,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <BackgroundWrapper
                   className={`relative flex min-h-screen flex-col justify-center bg-background-light-600 dark:bg-background-dark-600`}
                 >
-                  <div className="relative mx-auto w-full max-w-[1100px] py-8">
+                  <div className="relative mx-auto w-full max-w-[540px] py-8">
                     <div>{children}</div>
-                    <div className="flex flex-row items-center justify-end space-x-4 py-4 px-4 md:px-8 max-w-[440px] mx-auto md:max-w-full">
+                    <div className="flex flex-row items-center justify-end space-x-4 py-4 px-4 max-w-[480px] mx-auto">
                       <LanguageSwitcher />
                       <ThemeSwitch />
                     </div>

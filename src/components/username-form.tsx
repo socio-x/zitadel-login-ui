@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert } from "./alert";
-import { BackButton } from "./back-button";
 import { Button, ButtonVariants } from "./button";
 import { TextInput } from "./input";
 import { Spinner } from "./spinner";
 import { Translated } from "./translated";
 import { useTranslations } from "next-intl";
+import { EmailIcon, CheckIcon } from "./icons/form-icons";
 
 type Inputs = {
   loginName: string;
@@ -44,9 +44,7 @@ export function UsernameForm({
   });
 
   const t = useTranslations("loginname");
-
   const router = useRouter();
-
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
@@ -81,7 +79,6 @@ export function UsernameForm({
 
   useEffect(() => {
     if (submit && loginName) {
-      // When we navigate to this page, we always want to be redirected if submit is true and the parameters are valid.
       submitLoginName({ loginName }, organization);
     }
   }, []);
@@ -100,7 +97,7 @@ export function UsernameForm({
 
   return (
     <form className="w-full">
-      <div className="">
+      <div>
         <TextInput
           type="text"
           autoComplete="username"
@@ -108,28 +105,8 @@ export function UsernameForm({
           label={inputLabel}
           data-testid="username-text-input"
           suffix={suffix}
+          icon={<EmailIcon />}
         />
-        {allowRegister && (
-          <button
-            className="text-sm transition-all hover:text-primary-light-500 dark:hover:text-primary-dark-500"
-            onClick={() => {
-              const registerParams = new URLSearchParams();
-              if (organization) {
-                registerParams.append("organization", organization);
-              }
-              if (requestId) {
-                registerParams.append("requestId", requestId);
-              }
-
-              router.push("/register?" + registerParams);
-            }}
-            type="button"
-            disabled={loading}
-            data-testid="register-button"
-          >
-            <Translated i18nKey="register" namespace="loginname" />
-          </button>
-        )}
       </div>
 
       {error && (
@@ -137,18 +114,17 @@ export function UsernameForm({
           <Alert>{error}</Alert>
         </div>
       )}
-      <div className="mt-4 flex w-full flex-row items-center">
-        <BackButton data-testid="back-button" />
-        <span className="flex-grow"></span>
+
+      <div className="mt-2 flex w-full flex-col gap-3">
         <Button
           data-testid="submit-button"
           type="submit"
-          className="self-end"
           variant={ButtonVariants.Primary}
+          fullWidth
+          leadingIcon={loading ? <Spinner className="h-5 w-5" /> : <CheckIcon className="h-5 w-5" />}
           disabled={loading || !formState.isValid}
           onClick={handleSubmit((e) => submitLoginName(e, organization))}
         >
-          {loading && <Spinner className="mr-2 h-5 w-5" />}
           <Translated i18nKey="submit" namespace="loginname" />
         </Button>
       </div>

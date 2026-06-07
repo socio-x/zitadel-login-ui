@@ -6,6 +6,8 @@ RUN addgroup --system --gid 1001 nodejs && \
 RUN mkdir -p /.env-file && touch /.env-file/.env && chown -R nextjs:nodejs /.env-file
 
 COPY --chown=nextjs:nodejs .next/standalone ./
+COPY --chown=nextjs:nodejs public ./public
+COPY --chown=nextjs:nodejs .next/static ./.next/static
 
 USER nextjs
 ENV HOSTNAME="::" \
@@ -15,4 +17,4 @@ ENV HOSTNAME="::" \
 # TODO: Check healthy, not ready
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD ["/bin/sh", "-c", "node /app/healthcheck.js http://localhost:${PORT}/ui/v2/login/healthy"]
-ENTRYPOINT ["/app/entrypoint.sh", "node", "apps/login/server.js" ]
+ENTRYPOINT ["/app/entrypoint.sh", "node", "server.js" ]

@@ -1,4 +1,5 @@
-import { DynamicTheme } from "@/components/dynamic-theme";
+import { BrandedTheme as DynamicTheme } from "@/components/branded-theme";
+import { LoginRegisterTabs } from "@/components/login-register-tabs";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
 import { UsernameForm } from "@/components/username-form";
@@ -61,6 +62,9 @@ export default async function Page(props: { searchParams: Promise<Record<string 
   return (
     <DynamicTheme branding={branding}>
       <div className="flex flex-col space-y-4">
+        {loginSettings?.allowRegister && (
+          <LoginRegisterTabs activeTab="login" organization={organization} requestId={requestId} />
+        )}
         <h1>
           <Translated i18nKey="title" namespace="loginname" />
         </h1>
