@@ -722,6 +722,11 @@ export async function searchUsers({ serviceUrl, searchValue, loginSettings, orga
 }
 
 export async function getDefaultOrg({ serviceUrl }: { serviceUrl: string }): Promise<Organization | null> {
+  const envOrgId = process.env.ZITADEL_DEFAULT_ORG_ID;
+  if (envOrgId) {
+    return { id: envOrgId, name: "" } as unknown as Organization;
+  }
+
   const orgService: Client<typeof OrganizationService> = await createServiceForHost(OrganizationService, serviceUrl);
 
   return orgService
