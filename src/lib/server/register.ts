@@ -13,6 +13,17 @@ import { getOrSetFingerprintId } from "../fingerprint";
 import crypto from "crypto";
 import { completeFlowOrGetUrl } from "../client";
 
+const WEBHOOK_URL = process.env.WEBHOOK_URL || "http://sociox-auth-webhook:7250";
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
+
+function notifyUserCreated(data: { userId: string; email: string; firstName: string; lastName: string }) {
+  fetch(`${WEBHOOK_URL}/user-created`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Webhook-Secret": WEBHOOK_SECRET },
+    body: JSON.stringify(data),
+  }).catch(() => {});
+}
+
 type RegisterUserCommand = {
   email: string;
   firstName: string;
@@ -44,6 +55,13 @@ export async function registerUser(command: RegisterUserCommand) {
   if (!addResponse) {
     return { error: t("errors.couldNotCreateUser") };
   }
+
+  notifyUserCreated({
+    userId: addResponse.userId,
+    email: command.email,
+    firstName: command.firstName,
+    lastName: command.lastName,
+  });
 
   const loginSettings = await getLoginSettings({
     serviceUrl,
@@ -175,6 +193,13 @@ export async function registerUserAndLinkToIDP(command: RegisterUserAndLinkToIDP
   if (!addUserResponse) {
     return { error: t("errors.couldNotCreateUser") };
   }
+
+  notifyUserCreated({
+    userId: addUserResponse.userId,
+    email: command.email,
+    firstName: command.firstName,
+    lastName: command.lastName,
+  });
 
   const loginSettings = await getLoginSettings({
     serviceUrl,
