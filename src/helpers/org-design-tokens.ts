@@ -48,7 +48,7 @@ const ORG_DESIGN_TOKENS: Record<string, DesignTokens> = {
     logoDark: "/images/brands/logo-netjamgroup-dark.png",
     backgroundImage: "/images/brands/bg-netjamgroup.png",
     headerFontFamily: "'Nulshock', 'Geologica', sans-serif",
-    headerGradient: "radial-gradient(50% 50% at 50% 50%, #ff00c1 0%, #531cb3 100%)",
+    headerGradient: "radial-gradient(50% 50% at 50% 50%, #ff00c1 0%, #9b6dff 100%)",
     headerTextTransform: "uppercase",
     headerLetterSpacing: "3px",
   },

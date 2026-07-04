@@ -227,3 +227,28 @@ body {
   font-size: 1.75rem;
   line-height: 1.2;
 }
+
+/* Adaptive text for branded backgrounds (dark gradient) and cards (may be dark or light) */
+.branded-bg {
+  color: var(--brand-bg-text, inherit);
+}
+
+.branded-card {
+  color: var(--brand-card-text, inherit);
+}
+
+.branded-card input,
+.branded-card select,
+.branded-card textarea {
+  color: var(--brand-card-input-text, inherit);
+  background: var(--brand-card-input-bg, transparent);
+}
+
+.branded-card input::placeholder {
+  opacity: 0.5;
+}
+
+.branded-card label,
+.branded-card .ztdl-p {
+  color: var(--brand-card-text, inherit);
+}

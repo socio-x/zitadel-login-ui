@@ -13,6 +13,11 @@ interface DesignTokens {
   buttonRadius?: string;
   inputRadius?: string;
   fontFamily?: string;
+  backgroundImage?: string;
+  headerFontFamily?: string;
+  headerGradient?: string;
+  headerTextTransform?: string;
+  headerLetterSpacing?: string;
 }
 
 export function generateThemeCSS(policy?: BrandingSettings, designTokens?: DesignTokens): string {
@@ -69,8 +74,14 @@ export function generateThemeCSS(policy?: BrandingSettings, designTokens?: Desig
 
   lines.push(`--brand-gradient-dark:linear-gradient(135deg, ${pDark.clone().darken(20).toHexString()} 0%, ${pDark.toHexString()} 40%, ${pDark.clone().darken(10).toHexString()} 100%)`);
 
-  lines.push(`--brand-card-bg:${designTokens?.cardBg || "rgba(255,255,255,0.97)"}`);
+  const cardBgRaw = designTokens?.cardBg || "rgba(255,255,255,0.97)";
+  const cardBgColor = tinycolor(cardBgRaw);
+  lines.push(`--brand-card-bg:${cardBgRaw}`);
   lines.push(`--brand-card-bg-dark:rgba(17,24,39,0.85)`);
+  lines.push(`--brand-card-text:${cardBgColor.isDark() ? "rgba(255,255,255,0.9)" : "inherit"}`);
+  lines.push(`--brand-card-input-bg:${cardBgColor.isDark() ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.04)"}`);
+  lines.push(`--brand-card-input-text:${cardBgColor.isDark() ? "rgba(255,255,255,0.95)" : "inherit"}`);
+  lines.push(`--brand-bg-text:${designTokens?.gradientPrimary ? "rgba(255,255,255,0.9)" : "inherit"}`);
   lines.push(`--brand-card-blur:${designTokens?.cardBlur || "20px"}`);
   lines.push(`--brand-card-radius:${designTokens?.cardRadius || "1.5rem"}`);
   lines.push(`--brand-button-radius:${designTokens?.buttonRadius || "0.75rem"}`);
@@ -92,6 +103,26 @@ export function generateThemeCSS(policy?: BrandingSettings, designTokens?: Desig
 
   if (designTokens?.fontFamily) {
     lines.push(`--brand-font-family:${designTokens.fontFamily}`);
+  }
+
+  if (designTokens?.backgroundImage) {
+    lines.push(`--brand-bg-image:url(${designTokens.backgroundImage})`);
+  }
+
+  if (designTokens?.headerFontFamily) {
+    lines.push(`--brand-header-font:${designTokens.headerFontFamily}`);
+  }
+
+  if (designTokens?.headerGradient) {
+    lines.push(`--brand-header-gradient:${designTokens.headerGradient}`);
+  }
+
+  if (designTokens?.headerTextTransform) {
+    lines.push(`--brand-header-text-transform:${designTokens.headerTextTransform}`);
+  }
+
+  if (designTokens?.headerLetterSpacing) {
+    lines.push(`--brand-header-letter-spacing:${designTokens.headerLetterSpacing}`);
   }
 
   return `:root{${lines.join(";")}}`;

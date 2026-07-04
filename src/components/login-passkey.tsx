@@ -155,7 +155,7 @@ export function LoginPasskey({
       );
     });
 
-    navigator.credentials
+    return navigator.credentials
       .get({
         publicKey,
       })
@@ -189,6 +189,13 @@ export function LoginPasskey({
         };
 
         return submitLogin(data);
+      })
+      .catch((err: any) => {
+        if (err?.name === "NotAllowedError") {
+          setError("Passkey verification was cancelled or timed out. Please try again.");
+        } else {
+          setError("Could not verify passkey");
+        }
       })
       .finally(() => {
         setLoading(false);

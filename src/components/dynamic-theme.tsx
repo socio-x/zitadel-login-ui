@@ -58,6 +58,8 @@ export function DynamicTheme({
   const hasMultipleChildren = childArray.length > 1;
 
   const logos = getLogos(branding, designTokens);
+  const hasHeaderGradient = !!designTokens?.headerGradient;
+  const headerClassName = `branded-header-title${hasHeaderGradient ? " has-gradient" : ""}`;
 
   return (
     <ThemeWrapper branding={branding}>
@@ -75,7 +77,7 @@ export function DynamicTheme({
 
             {hasMultipleChildren ? (
               <>
-                <div className="w-full text-center flex flex-col items-center">
+                <div className={`w-full text-center flex flex-col items-center ${headerClassName}`}>
                   {titleContent}
                 </div>
                 <div className="w-full">{formContent}</div>
