@@ -48,7 +48,13 @@ export default getRequestConfig(async () => {
   }
 
   const customMessages = translations;
-  const localeMessages = (await import(`../../locales/${locale}.json`)).default;
+  let localeMessages;
+  try {
+    localeMessages = (await import(`../../locales/${locale}.json`)).default;
+  } catch {
+    locale = fallback;
+    localeMessages = (await import(`../../locales/${fallback}.json`)).default;
+  }
   const fallbackMessages = (await import(`../../locales/${fallback}.json`))
     .default;
 

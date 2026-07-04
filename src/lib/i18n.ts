@@ -9,36 +9,8 @@ export const LANGS: Lang[] = [
     code: "en",
   },
   {
-    name: "Deutsch",
-    code: "de",
-  },
-  {
-    name: "Italiano",
-    code: "it",
-  },
-  {
     name: "Español",
     code: "es",
-  },
-  {
-    name: "Polski",
-    code: "pl",
-  },
-  {
-    name: "简体中文",
-    code: "zh",
-  },
-  {
-    name: "Русский",
-    code: "ru",
-  },  
-  {
-    name: "Türkçe",
-    code: "tr",
-  },
-  {
-    name: "日本語",
-    code: "ja",
   },
 ];
 
