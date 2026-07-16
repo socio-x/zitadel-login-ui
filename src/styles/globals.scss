@@ -252,3 +252,7 @@ body {
 .branded-card .ztdl-p {
   color: var(--brand-card-text, inherit);
 }
+
+.branded-card [data-testid*="-check"] span {
+  color: var(--brand-card-text, inherit) !important;
+}

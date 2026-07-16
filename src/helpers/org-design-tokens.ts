@@ -36,9 +36,9 @@ const ORG_DESIGN_TOKENS: Record<string, DesignTokens> = {
   "netjamgroup": {
     accentColor: "#ff00c1",
     successColor: "#10b981",
-    gradientPrimary: "linear-gradient(135deg, #0a0118 0%, #1a0533 30%, #2d0a5e 60%, #531cb3 100%)",
+    gradientPrimary: "linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 30%, #ddd6fe 60%, #c4b5fd 100%)",
     gradientAccent: "linear-gradient(90deg, #531cb3 0%, #ff00c1 50%, #7c3aed 100%)",
-    cardBg: "rgba(15, 10, 25, 0.85)",
+    cardBg: "rgba(255, 255, 255, 0.97)",
     cardRadius: "14px",
     cardBlur: "24px",
     buttonRadius: "10px",
