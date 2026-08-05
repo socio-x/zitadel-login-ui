@@ -1,8 +1,9 @@
 "use client";
 
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
+import { Eye, EyeOff } from "lucide-react";
 import { clsx } from "clsx";
-import { ChangeEvent, DetailedHTMLProps, forwardRef, InputHTMLAttributes, ReactNode } from "react";
+import { ChangeEvent, DetailedHTMLProps, forwardRef, InputHTMLAttributes, ReactNode, useState } from "react";
 import { getComponentRoundness } from "@/lib/theme";
 
 export type TextInputProps = DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement> & {
@@ -59,6 +60,8 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
     ref,
   ) => {
     const actualRoundness = roundness || getDefaultInputRoundness();
+    const isPasswordType = props.type === "password";
+    const [showPassword, setShowPassword] = useState(false);
 
     return (
       <label className="relative flex flex-col text-12px text-input-light-label dark:text-input-dark-label">
@@ -74,7 +77,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
           <input
             suppressHydrationWarning
             ref={ref}
-            className={`${styles(!!error, !!disabled, actualRoundness)} ${icon ? "pl-10" : ""} w-full`}
+            className={`${styles(!!error, !!disabled, actualRoundness)} ${icon ? "pl-10" : ""} ${isPasswordType ? "pr-10" : ""} w-full`}
             defaultValue={defaultValue}
             required={required}
             disabled={disabled}
@@ -83,7 +86,22 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
             onChange={(e) => onChange && onChange(e)}
             onBlur={(e) => onBlur && onBlur(e)}
             {...props}
+            type={isPasswordType && showPassword ? "text" : props.type}
           />
+          {isPasswordType && (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
 
         {suffix && (
