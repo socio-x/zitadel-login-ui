@@ -13,6 +13,41 @@ import { getOrSetFingerprintId } from "../fingerprint";
 import crypto from "crypto";
 import { completeFlowOrGetUrl } from "../client";
 
+const WEBHOOK_URL = process.env.WEBHOOK_URL || "http://sociox-auth-webhook:7250";
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
+const ACCOUNTS_WEBHOOK_URL = process.env.ACCOUNTS_WEBHOOK_URL || "";
+const ACCOUNTS_WEBHOOK_TOKEN = process.env.ACCOUNTS_WEBHOOK_TOKEN || "";
+
+function notifyUserCreated(data: { userId: string; email: string; firstName: string; lastName: string }) {
+  fetch(`${WEBHOOK_URL}/user-created`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Webhook-Secret": WEBHOOK_SECRET },
+    body: JSON.stringify(data),
+  }).catch(() => {});
+
+  if (ACCOUNTS_WEBHOOK_URL) {
+    fetch(ACCOUNTS_WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${ACCOUNTS_WEBHOOK_TOKEN}`,
+      },
+      body: JSON.stringify({
+        type: "user.created",
+        creationDate: new Date().toISOString(),
+        aggregate: { id: data.userId },
+        user: {
+          userId: data.userId,
+          human: {
+            email: { email: data.email, isVerified: false },
+            profile: { givenName: data.firstName, familyName: data.lastName },
+          },
+        },
+      }),
+    }).catch(() => {});
+  }
+}
+
 type RegisterUserCommand = {
   email: string;
   firstName: string;
@@ -44,6 +79,13 @@ export async function registerUser(command: RegisterUserCommand) {
   if (!addResponse) {
     return { error: t("errors.couldNotCreateUser") };
   }
+
+  notifyUserCreated({
+    userId: addResponse.userId,
+    email: command.email,
+    firstName: command.firstName,
+    lastName: command.lastName,
+  });
 
   const loginSettings = await getLoginSettings({
     serviceUrl,
@@ -175,6 +217,13 @@ export async function registerUserAndLinkToIDP(command: RegisterUserAndLinkToIDP
   if (!addUserResponse) {
     return { error: t("errors.couldNotCreateUser") };
   }
+
+  notifyUserCreated({
+    userId: addUserResponse.userId,
+    email: command.email,
+    firstName: command.firstName,
+    lastName: command.lastName,
+  });
 
   const loginSettings = await getLoginSettings({
     serviceUrl,
