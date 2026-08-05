@@ -44,7 +44,7 @@ const ORG_DESIGN_TOKENS: Record<string, DesignTokens> = {
     buttonRadius: "10px",
     inputRadius: "10px",
     fontFamily: "'Geologica', 'Inter', ui-sans-serif, system-ui, sans-serif",
-    logoLight: "/images/brands/logo-netjamgroup-dark.png",
+    logoLight: "/images/brands/logo-netjamgroup-light.png",
     logoDark: "/images/brands/logo-netjamgroup-dark.png",
     backgroundImage: "/images/brands/bg-netjamgroup.png",
     headerFontFamily: "'Nulshock', 'Geologica', sans-serif",

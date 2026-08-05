@@ -88,6 +88,7 @@ body {
   background-size: cover, cover, 400% 400%;
   background-position: center, center, 0% 50%;
   background-repeat: no-repeat, no-repeat, no-repeat;
+  animation: gradientShift 15s ease infinite;
 }
 
 .branded-bg::before,
@@ -105,7 +106,7 @@ body {
   top: -50px;
   right: -50px;
   background: var(--brand-accent, var(--brand-primary, #5469d4));
-  opacity: 0.08;
+  opacity: 0.12;
   animation: float 20s ease-in-out infinite;
 }
 
@@ -115,8 +116,16 @@ body {
   bottom: -50px;
   left: -50px;
   background: var(--brand-success, var(--brand-primary, #5469d4));
-  opacity: 0.06;
+  opacity: 0.08;
   animation: float 25s ease-in-out infinite reverse;
+}
+
+.dark .branded-bg::before {
+  opacity: 0.15;
+}
+
+.dark .branded-bg::after {
+  opacity: 0.1;
 }
 
 @keyframes gradientShift {

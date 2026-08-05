@@ -15,6 +15,8 @@ import { completeFlowOrGetUrl } from "../client";
 
 const WEBHOOK_URL = process.env.WEBHOOK_URL || "http://sociox-auth-webhook:7250";
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
+const ACCOUNTS_WEBHOOK_URL = process.env.ACCOUNTS_WEBHOOK_URL || "";
+const ACCOUNTS_WEBHOOK_TOKEN = process.env.ACCOUNTS_WEBHOOK_TOKEN || "";
 
 function notifyUserCreated(data: { userId: string; email: string; firstName: string; lastName: string }) {
   fetch(`${WEBHOOK_URL}/user-created`, {
@@ -22,6 +24,28 @@ function notifyUserCreated(data: { userId: string; email: string; firstName: str
     headers: { "Content-Type": "application/json", "X-Webhook-Secret": WEBHOOK_SECRET },
     body: JSON.stringify(data),
   }).catch(() => {});
+
+  if (ACCOUNTS_WEBHOOK_URL) {
+    fetch(ACCOUNTS_WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${ACCOUNTS_WEBHOOK_TOKEN}`,
+      },
+      body: JSON.stringify({
+        type: "user.created",
+        creationDate: new Date().toISOString(),
+        aggregate: { id: data.userId },
+        user: {
+          userId: data.userId,
+          human: {
+            email: { email: data.email, isVerified: false },
+            profile: { givenName: data.firstName, familyName: data.lastName },
+          },
+        },
+      }),
+    }).catch(() => {});
+  }
 }
 
 type RegisterUserCommand = {

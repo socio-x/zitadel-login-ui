@@ -137,7 +137,7 @@ export function generateThemeCSS(policy?: BrandingSettings, designTokens?: Desig
   ].join("");
 
   const lightOverrides = [
-    ":root:not(.dark) .branded-card img[alt*=logo i],:root:not(.dark) .branded-card img[src*=logo]{filter:brightness(0.15)}",
+    ":root:not(.dark) .branded-card img[alt*=logo i],:root:not(.dark) .branded-card img[src*=logo]{filter:none}",
     ":root:not(.dark) .branded-card [class*=bg-background-dark]{background:rgba(83,28,179,0.06)!important;color:#1f2937!important;border:1px solid rgba(83,28,179,0.15)!important}",
     ":root:not(.dark) .branded-card [class*=bg-background-dark]:hover{background:rgba(83,28,179,0.12)!important}",
     ":root:not(.dark) .branded-card [class*=bg-input-dark]{background:rgba(0,0,0,0.04)!important;color:#1f2937!important}",
