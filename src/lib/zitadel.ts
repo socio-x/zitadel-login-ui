@@ -1206,22 +1206,32 @@ export async function listAuthenticationMethodTypes({ serviceUrl, userId }: { se
   });
 }
 
-export function createServerTransport(token: string, baseUrl: string) {
+export function createServerTransport(token: string, baseUrl: string, hostOverride?: string) {
+  const customHeaders = process.env.CUSTOM_REQUEST_HEADERS;
+  const needsInterceptor = !!customHeaders || !!hostOverride;
+
   return libCreateServerTransport(token, {
     baseUrl,
-    interceptors: !process.env.CUSTOM_REQUEST_HEADERS
+    interceptors: !needsInterceptor
       ? undefined
       : [
           (next) => {
             return (req) => {
-              process.env.CUSTOM_REQUEST_HEADERS!.split(",").forEach((header) => {
-                const kv = header.indexOf(":");
-                if (kv > 0) {
-                  req.header.set(header.slice(0, kv).trim(), header.slice(kv + 1).trim());
-                } else {
-                  console.warn(`Skipping malformed header: ${header}`);
-                }
-              });
+              if (hostOverride) {
+                req.header.set("Host", hostOverride);
+              }
+              if (customHeaders) {
+                customHeaders.split(",").forEach((header) => {
+                  const kv = header.indexOf(":");
+                  if (kv > 0) {
+                    const key = header.slice(0, kv).trim();
+                    if (hostOverride && key.toLowerCase() === "host") return;
+                    req.header.set(key, header.slice(kv + 1).trim());
+                  } else {
+                    console.warn(`Skipping malformed header: ${header}`);
+                  }
+                });
+              }
               return next(req);
             };
           },

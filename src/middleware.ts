@@ -38,15 +38,28 @@ async function loadSecuritySettings(
   return response.settings;
 }
 
+function parseDomainOrgMap(): Map<string, string> {
+  const raw = process.env.DOMAIN_ORG_MAP;
+  if (!raw) return new Map();
+  const map = new Map<string, string>();
+  for (const entry of raw.split(",")) {
+    const sep = entry.indexOf(":");
+    if (sep > 0) {
+      map.set(entry.slice(0, sep).trim(), entry.slice(sep + 1).trim());
+    }
+  }
+  return map;
+}
+
+const domainOrgMap = parseDomainOrgMap();
+
 export async function middleware(request: NextRequest) {
   // Add the original URL as a header to all requests
   const requestHeaders = new Headers(request.headers);
 
   // Extract "organization" search param from the URL and set it as a header if available
-  const organization = request.nextUrl.searchParams.get("organization");
-  if (organization) {
-    requestHeaders.set("x-zitadel-i18n-organization", organization);
-  }
+  let organization = request.nextUrl.searchParams.get("organization");
+  let orgInjected = false;
 
   // Only run the rest of the logic for the original matcher paths
   const proxyPaths = [
@@ -67,10 +80,35 @@ export async function middleware(request: NextRequest) {
     !process.env.ZITADEL_API_URL ||
     !process.env.ZITADEL_SERVICE_USER_TOKEN
   ) {
-    // For all other routes, just add the header and continue
+    // For login UI pages (non-proxy), resolve org from domain map
+    if (!organization && domainOrgMap.size > 0) {
+      const host = request.headers.get("host")?.split(":")[0];
+      if (host) {
+        const orgId = domainOrgMap.get(host);
+        if (orgId) {
+          organization = orgId;
+          request.nextUrl.searchParams.set("organization", orgId);
+          orgInjected = true;
+        }
+      }
+    }
+
+    if (organization) {
+      requestHeaders.set("x-zitadel-i18n-organization", organization);
+    }
+
+    if (orgInjected) {
+      return NextResponse.rewrite(request.nextUrl, {
+        request: { headers: requestHeaders },
+      });
+    }
     return NextResponse.next({
       request: { headers: requestHeaders },
     });
+  }
+
+  if (organization) {
+    requestHeaders.set("x-zitadel-i18n-organization", organization);
   }
 
   const _headers = await headers();

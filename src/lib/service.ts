@@ -6,6 +6,7 @@ import { SAMLService } from "@zitadel/proto/zitadel/saml/v2/saml_service_pb";
 import { SessionService } from "@zitadel/proto/zitadel/session/v2/session_service_pb";
 import { SettingsService } from "@zitadel/proto/zitadel/settings/v2/settings_service_pb";
 import { UserService } from "@zitadel/proto/zitadel/user/v2/user_service_pb";
+import { headers } from "next/headers";
 import { systemAPIToken } from "./api";
 import { createServerTransport } from "./zitadel";
 
@@ -43,7 +44,15 @@ export async function createServiceForHost<T extends ServiceClass>(
     throw new Error("No token found");
   }
 
-  const transport = createServerTransport(token, serviceUrl);
+  let hostOverride: string | undefined;
+  try {
+    const h = await headers();
+    hostOverride = h.get("host") || undefined;
+  } catch {
+    // Not in a request context (build time, background task)
+  }
+
+  const transport = createServerTransport(token, serviceUrl, hostOverride);
 
   return createClientFor<T>(service)(transport);
 }

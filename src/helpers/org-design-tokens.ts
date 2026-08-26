@@ -52,11 +52,41 @@ const ORG_DESIGN_TOKENS: Record<string, DesignTokens> = {
     headerTextTransform: "uppercase",
     headerLetterSpacing: "3px",
   },
+  "latinviaje": {
+    accentColor: "#f47920",
+    successColor: "#10b981",
+    gradientPrimary: "linear-gradient(135deg, #f0f4fa 0%, #c1d1eb 30%, #93afdd 60%, #5581c9 100%)",
+    gradientAccent: "linear-gradient(90deg, #1c3358 0%, #f47920 50%, #315a9b 100%)",
+    cardBg: "rgba(255, 255, 255, 0.97)",
+    cardRadius: "20px",
+    cardBlur: "20px",
+    buttonRadius: "12px",
+    inputRadius: "12px",
+    fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
+    logoLight: "/images/brands/logo-latinviaje-light.png",
+    logoDark: "/images/brands/logo-latinviaje-dark.png",
+  },
+  "carlucchese": {
+    accentColor: "#0EA5E9",
+    successColor: "#10b981",
+    gradientPrimary: "linear-gradient(135deg, #f0f9ff 0%, #bae6fd 30%, #7dd3fc 60%, #38bdf8 100%)",
+    gradientAccent: "linear-gradient(90deg, #0284c7 0%, #0EA5E9 50%, #38bdf8 100%)",
+    cardBg: "rgba(255, 255, 255, 0.97)",
+    cardRadius: "20px",
+    cardBlur: "20px",
+    buttonRadius: "12px",
+    inputRadius: "12px",
+    fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
+    logoLight: "/images/brands/logo-carlucchese-light.svg",
+    logoDark: "/images/brands/logo-carlucchese-dark.svg",
+  },
 };
 
 const PRIMARY_COLOR_MAP: Record<string, string> = {
   "#1e4d7b": "nomadia-brazil",
   "#531cb3": "netjamgroup",
+  "#1c3358": "latinviaje",
+  "#0ea5e9": "carlucchese",
 };
 
 export function getDesignTokensForOrg(orgIdentifier: string): DesignTokens | undefined {
