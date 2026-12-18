@@ -12,6 +12,7 @@ import { checkEmailVerification, checkMFAFactors } from "../verify-helper";
 import { getOrSetFingerprintId } from "../fingerprint";
 import crypto from "crypto";
 import { completeFlowOrGetUrl } from "../client";
+import { isAlreadyExistsError } from "../is-already-exists-error";
 
 const WEBHOOK_URL = process.env.WEBHOOK_URL || "http://sociox-auth-webhook:7250";
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
@@ -67,14 +68,23 @@ export async function registerUser(command: RegisterUserCommand) {
   const _headers = await headers();
   const { serviceUrl } = getServiceUrlFromHeaders(_headers);
 
-  const addResponse = await addHumanUser({
-    serviceUrl,
-    email: command.email,
-    firstName: command.firstName,
-    lastName: command.lastName,
-    password: command.password ? command.password : undefined,
-    organization: command.organization,
-  });
+  let addResponse;
+  try {
+    addResponse = await addHumanUser({
+      serviceUrl,
+      email: command.email,
+      firstName: command.firstName,
+      lastName: command.lastName,
+      password: command.password ? command.password : undefined,
+      organization: command.organization,
+    });
+  } catch (error) {
+    // Taken email: answer with a message instead of letting the server action fail with a 500
+    if (isAlreadyExistsError(error)) {
+      return { error: t("errors.userAlreadyExists") };
+    }
+    throw error;
+  }
 
   if (!addResponse) {
     return { error: t("errors.couldNotCreateUser") };

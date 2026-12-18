@@ -330,7 +330,8 @@
       "couldNotCreateSession": "Could not create session",
       "userNotFound": "User not found in the system",
       "couldNotLinkIDP": "Could not link IDP to user",
-      "couldNotRegisterUser": "Could not register user"
+      "couldNotRegisterUser": "Could not register user",
+      "userAlreadyExists": "An account with this email already exists. Sign in or reset your password."
     }
   },
   "invite": {
