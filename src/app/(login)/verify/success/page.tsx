@@ -1,11 +1,14 @@
 import { BrandedTheme as DynamicTheme } from "@/components/branded-theme";
+import { Button, ButtonVariants } from "@/components/button";
 import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";
 import { getServiceUrlFromHeaders } from "@/lib/service-url";
 import { loadMostRecentSession } from "@/lib/session";
-import { getBrandingSettings, getUserByID } from "@/lib/zitadel";
+import { getVerifySuccessContinueHref } from "@/lib/verify-success-link";
+import { getBrandingSettings, getLoginSettings, getUserByID } from "@/lib/zitadel";
 import { HumanUser, User } from "@zitadel/proto/zitadel/user/v2/user_pb";
 import { headers } from "next/headers";
+import Link from "next/link";
 
 export default async function Page(props: { searchParams: Promise<any> }) {
   const searchParams = await props.searchParams;
@@ -13,7 +16,7 @@ export default async function Page(props: { searchParams: Promise<any> }) {
   const _headers = await headers();
   const { serviceUrl } = getServiceUrlFromHeaders(_headers);
 
-  const { loginName, organization, userId } = searchParams;
+  const { loginName, organization, userId, requestId } = searchParams;
 
   const branding = await getBrandingSettings({
     serviceUrl,
@@ -25,6 +28,17 @@ export default async function Page(props: { searchParams: Promise<any> }) {
     sessionParams: { loginName, organization },
   }).catch((error) => {
     console.warn("Error loading session:", error);
+  });
+
+  const loginSettings = await getLoginSettings({ serviceUrl, organization }).catch((error) => {
+    console.warn("Error loading login settings:", error);
+  });
+
+  const continueHref = getVerifySuccessContinueHref({
+    loginName: loginName ?? sessionFactors?.factors?.user?.loginName,
+    requestId,
+    organization,
+    defaultRedirectUri: loginSettings?.defaultRedirectUri,
   });
 
   const id = userId ?? sessionFactors?.factors?.user?.id;
@@ -71,7 +85,14 @@ export default async function Page(props: { searchParams: Promise<any> }) {
           )
         )}
       </div>
-      <div className="w-full"></div>
+      <div className="mt-8 flex w-full flex-row items-center">
+        <span className="flex-grow"></span>
+        <Link href={continueHref} data-testid="continue-link">
+          <Button type="button" className="self-end" variant={ButtonVariants.Primary} data-testid="continue-button">
+            <Translated i18nKey="successContinue" namespace="verify" />
+          </Button>
+        </Link>
+      </div>
     </DynamicTheme>
   );
 }
