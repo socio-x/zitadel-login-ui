@@ -4,7 +4,7 @@ import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";
 import { getServiceUrlFromHeaders } from "@/lib/service-url";
 import { loadMostRecentSession } from "@/lib/session";
-import { getVerifySuccessContinueHref } from "@/lib/verify-success-link";
+import { getVerifySuccessContinueHref, normalizeLinkParam } from "@/lib/verify-success-link";
 import { getBrandingSettings, getLoginSettings, getUserByID } from "@/lib/zitadel";
 import { HumanUser, User } from "@zitadel/proto/zitadel/user/v2/user_pb";
 import { headers } from "next/headers";
@@ -30,9 +30,16 @@ export default async function Page(props: { searchParams: Promise<any> }) {
     console.warn("Error loading session:", error);
   });
 
-  const loginSettings = await getLoginSettings({ serviceUrl, organization }).catch((error) => {
-    console.warn("Error loading login settings:", error);
-  });
+  // Same normalization as the helper: a blank/oversized requestId counts as absent.
+  const loginSettings = normalizeLinkParam(requestId)
+    ? undefined
+    : await getLoginSettings({ serviceUrl, organization }).catch((error) => {
+        console.error("Error loading login settings for verify success:", {
+          organization,
+          code: error?.code,
+          message: error?.message,
+        });
+      });
 
   const continueHref = getVerifySuccessContinueHref({
     loginName: loginName ?? sessionFactors?.factors?.user?.loginName,
