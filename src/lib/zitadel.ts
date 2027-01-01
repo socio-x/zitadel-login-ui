@@ -33,6 +33,7 @@ import { unstable_cacheLife as cacheLife } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getUserAgent } from "./fingerprint";
 import { setSAMLFormCookie } from "./saml";
+import { getConfiguredDefaultOrgId } from "./server/default-org";
 import { createServiceForHost } from "./service";
 
 const useCache = process.env.DEBUG !== "true";
@@ -722,9 +723,9 @@ export async function searchUsers({ serviceUrl, searchValue, loginSettings, orga
 }
 
 export async function getDefaultOrg({ serviceUrl }: { serviceUrl: string }): Promise<Organization | null> {
-  const envOrgId = process.env.ZITADEL_DEFAULT_ORG_ID;
-  if (envOrgId) {
-    return { id: envOrgId, name: "" } as unknown as Organization;
+  const configuredOrgId = await getConfiguredDefaultOrgId();
+  if (configuredOrgId) {
+    return { id: configuredOrgId, name: "" } as unknown as Organization;
   }
 
   const orgService: Client<typeof OrganizationService> = await createServiceForHost(OrganizationService, serviceUrl);

@@ -36,6 +36,19 @@ declare namespace NodeJS {
     CUSTOM_REQUEST_HEADERS?: string;
 
     /**
+     * Optional: organization whose branding and login settings apply on each domain when the request names none
+     * Split by comma, domain and organization id separated by colon
+     * For example: `DOMAIN_ORG_MAP=auth.example.com:123,auth.example.org:456`
+     */
+    DOMAIN_ORG_MAP?: string;
+
+    /**
+     * Optional: organization used the same way on every domain that is not in `DOMAIN_ORG_MAP`
+     * Without it, the default organization of the Zitadel instance is used
+     */
+    ZITADEL_DEFAULT_ORG_ID?: string;
+
+    /**
      * The base path the app is served from, e.g. /ui/v2/login
      */
     NEXT_PUBLIC_BASE_PATH: string;
