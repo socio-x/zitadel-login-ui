@@ -20,6 +20,36 @@ interface DesignTokens {
   headerLetterSpacing?: string;
 }
 
+const WHITE = "#fff";
+const DARK_GRAY = "#1f2937";
+const MIN_TEXT_CONTRAST = 4.5; // WCAG AA
+const HOVER_BRIGHTNESS = 1.15; // the submit button hover in globals.scss
+const HOVER_DARKENING = 0.9;
+
+const isReadable = (text: tinycolor.ColorInput, background: tinycolor.ColorInput) =>
+  tinycolor.readability(text, background) >= MIN_TEXT_CONTRAST;
+
+// Black and white always pass on each other, so both loops end
+function darkenUntilReadable(color: tinycolor.Instance, other: tinycolor.ColorInput): string {
+  return isReadable(color, other) ? color.toHexString() : darkenUntilReadable(color.clone().darken(2), other);
+}
+
+/** Same result as the CSS filter `brightness()` */
+function brightness(color: tinycolor.Instance, factor: number): tinycolor.Instance {
+  const { r, g, b } = color.toRgb();
+  return tinycolor({ r: Math.min(255, r * factor), g: Math.min(255, g * factor), b: Math.min(255, b * factor) });
+}
+
+/** White text, unless the brand color is so light that dark text reads better on it */
+function buttonColors(primary: tinycolor.Instance) {
+  const useWhite = tinycolor.readability(primary, WHITE) >= tinycolor.readability(primary, DARK_GRAY);
+  const text = useWhite ? WHITE : DARK_GRAY;
+  const background = useWhite ? darkenUntilReadable(primary, WHITE) : primary.toHexString();
+  const canBrighten = isReadable(text, brightness(tinycolor(background), HOVER_BRIGHTNESS));
+
+  return { text, background, hoverBrightness: canBrighten ? HOVER_BRIGHTNESS : HOVER_DARKENING };
+}
+
 export function generateThemeCSS(policy?: BrandingSettings, designTokens?: DesignTokens): string {
   const branding = {
     lightTheme: {
@@ -136,28 +166,36 @@ export function generateThemeCSS(policy?: BrandingSettings, designTokens?: Desig
     ":root:not(.dark) [class*=text-text-light]{color:#1f2937!important}",
   ].join("");
 
+  const primary = p.toHexString();
+  const button = buttonColors(p);
+  const tint = (alpha: number) => p.clone().setAlpha(alpha).toRgbString();
+  const primaryText = darkenUntilReadable(p, tinycolor.mix("#fff", primary, 10));
+
   const lightOverrides = [
     ":root:not(.dark) .branded-card img[alt*=logo i],:root:not(.dark) .branded-card img[src*=logo]{filter:none}",
-    ":root:not(.dark) .branded-card [class*=bg-background-dark]{background:rgba(83,28,179,0.06)!important;color:#1f2937!important;border:1px solid rgba(83,28,179,0.15)!important}",
-    ":root:not(.dark) .branded-card [class*=bg-background-dark]:hover{background:rgba(83,28,179,0.12)!important}",
+    `:root:not(.dark) .branded-card [class*=bg-background-dark]{background:${tint(0.06)}!important;color:#1f2937!important;border:1px solid ${tint(0.15)}!important}`,
+    `:root:not(.dark) .branded-card [class*=bg-background-dark]:hover{background:${tint(0.12)}!important}`,
     ":root:not(.dark) .branded-card [class*=bg-input-dark]{background:rgba(0,0,0,0.04)!important;color:#1f2937!important}",
-    ":root:not(.dark) .branded-card [class*=bg-primary-dark]{background:#531cb3!important;color:#fff!important}",
-    ":root:not(.dark) .branded-card [class*=border-primary]{border-color:#531cb3!important}",
+    `:root:not(.dark) .branded-card [class*=bg-primary-dark]{background:${button.background}!important;color:${button.text}!important}`,
+    `:root:not(.dark) .branded-card [class*=border-primary]{border-color:${primary}!important}`,
     ":root:not(.dark) .branded-card [class*=text-text-dark]{color:#1f2937!important}",
     ":root:not(.dark) .branded-card [class*=text-text-dark-secondary]{color:#4b5563!important}",
-    ":root:not(.dark) .branded-bg select{background:rgba(255,255,255,0.85)!important;color:#1f2937!important;border:1px solid rgba(83,28,179,0.2)!important;backdrop-filter:blur(10px)}",
+    `:root:not(.dark) .branded-bg select{background:rgba(255,255,255,0.85)!important;color:#1f2937!important;border:1px solid ${tint(0.2)}!important;backdrop-filter:blur(10px)}`,
     ":root:not(.dark) .branded-bg select option{background:#fff!important;color:#1f2937!important}",
-    ":root:not(.dark) .branded-bg [class*=bg-background-dark]{background:rgba(255,255,255,0.85)!important;color:#1f2937!important;border:1px solid rgba(83,28,179,0.15)!important;backdrop-filter:blur(10px)}",
+    `:root:not(.dark) .branded-bg [class*=bg-background-dark]{background:rgba(255,255,255,0.85)!important;color:#1f2937!important;border:1px solid ${tint(0.15)}!important;backdrop-filter:blur(10px)}`,
     ":root:not(.dark) .branded-bg button[class*=dark]{background:transparent!important;color:#4b5563!important}",
-    ":root:not(.dark) .branded-bg button[class*=primary]{background:rgba(83,28,179,0.1)!important;color:#531cb3!important}",
-    ":root:not(.dark) .branded-card button[type=submit]{background:#531cb3!important;color:#fff!important}",
+    `:root:not(.dark) .branded-bg button[class*=primary]{background:${tint(0.1)}!important;color:${primaryText}!important}`,
+    `:root:not(.dark) .branded-card button[type=submit]{background:${button.background}!important;color:${button.text}!important}`,
+    button.hoverBrightness === HOVER_BRIGHTNESS
+      ? ""
+      : `:root:not(.dark) .branded-card button[type=submit]:hover{filter:brightness(${button.hoverBrightness})!important}`,
     ":root:not(.dark) select[class*=dark] option{background:#fff!important;color:#1f2937!important}",
-    ":root:not(.dark) .branded-bg [role=listbox]{background:rgba(255,255,255,0.95)!important;color:#1f2937!important;border:1px solid rgba(83,28,179,0.15)!important}",
+    `:root:not(.dark) .branded-bg [role=listbox]{background:rgba(255,255,255,0.95)!important;color:#1f2937!important;border:1px solid ${tint(0.15)}!important}`,
     ":root:not(.dark) .branded-bg [role=option]{color:#1f2937!important}",
-    ":root:not(.dark) .branded-bg [role=option]:hover{background:rgba(83,28,179,0.08)!important}",
-    ":root:not(.dark) .branded-bg ul[class*=dark]{background:rgba(255,255,255,0.95)!important;border:1px solid rgba(83,28,179,0.15)!important}",
+    `:root:not(.dark) .branded-bg [role=option]:hover{background:${tint(0.08)}!important}`,
+    `:root:not(.dark) .branded-bg ul[class*=dark]{background:rgba(255,255,255,0.95)!important;border:1px solid ${tint(0.15)}!important}`,
     ":root:not(.dark) .branded-bg li[class*=dark]{color:#1f2937!important;background:transparent!important}",
-    ":root:not(.dark) .branded-bg li[class*=dark]:hover{background:rgba(83,28,179,0.08)!important}",
+    `:root:not(.dark) .branded-bg li[class*=dark]:hover{background:${tint(0.08)}!important}`,
   ].join("");
 
   const darkOverrides = [
